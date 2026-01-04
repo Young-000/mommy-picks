@@ -3,12 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Header } from '@/presentation/components/Header';
+import { Card, CardContent } from '@/presentation/components/Card';
+import { Button } from '@/presentation/components/Button';
+import { Input } from '@/presentation/components/Input';
 import { createClient } from '@/data/datasources/supabase/client';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +29,7 @@ export default function LoginPage() {
       });
 
       if (error) throw error;
+      setIsSuccess(true);
       setMessage('이메일을 확인해주세요! 로그인 링크를 보내드렸습니다.');
     } catch (error) {
       setMessage('오류가 발생했습니다. 다시 시도해주세요.');
@@ -35,54 +40,77 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pb-20 md:pb-0">
       <Header />
-      <main className="max-w-md mx-auto px-4 py-16">
-        <div className="bg-white rounded-xl shadow-sm p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2 text-center">
-            로그인
+
+      <main className="max-w-md mx-auto px-4 py-12">
+        <div className="text-center mb-8">
+          <span className="text-5xl mb-4 block">👋</span>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            환영합니다!
           </h1>
-          <p className="text-gray-600 text-sm text-center mb-8">
-            이메일로 간편하게 로그인하세요
-          </p>
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                이메일
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                required
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-pink-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-pink-700 transition disabled:opacity-50"
-            >
-              {isLoading ? '처리 중...' : '로그인 링크 받기'}
-            </button>
-          </form>
-
-          {message && (
-            <p className="mt-4 text-sm text-center text-gray-600">{message}</p>
-          )}
-
-          <p className="mt-6 text-xs text-center text-gray-500">
-            로그인하면{' '}
-            <Link href="/terms" className="underline">
-              이용약관
-            </Link>
-            에 동의하는 것으로 간주됩니다.
+          <p className="text-gray-600">
+            이메일로 간편하게 로그인하세요.<br />
+            비밀번호 없이 안전하게 이용할 수 있어요.
           </p>
         </div>
+
+        <Card>
+          <CardContent>
+            {isSuccess ? (
+              <div className="text-center py-4">
+                <span className="text-5xl mb-4 block">📧</span>
+                <h2 className="text-xl font-bold text-gray-900 mb-2">
+                  이메일을 확인해주세요
+                </h2>
+                <p className="text-gray-600 mb-4">
+                  <strong>{email}</strong>로<br />
+                  로그인 링크를 보내드렸어요.
+                </p>
+                <p className="text-sm text-gray-500">
+                  이메일이 안 오면 스팸함을 확인해주세요.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-5">
+                <Input
+                  label="이메일"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  required
+                  helperText="입력하신 이메일로 로그인 링크가 발송됩니다."
+                />
+
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  fullWidth
+                  size="lg"
+                >
+                  {isLoading ? '처리 중...' : '로그인 링크 받기'}
+                </Button>
+
+                {message && !isSuccess && (
+                  <p className="text-sm text-center text-red-600">{message}</p>
+                )}
+              </form>
+            )}
+          </CardContent>
+        </Card>
+
+        <p className="mt-6 text-sm text-center text-gray-500">
+          로그인하면{' '}
+          <Link href="/terms" className="underline hover:text-gray-700">
+            이용약관
+          </Link>
+          과{' '}
+          <Link href="/privacy" className="underline hover:text-gray-700">
+            개인정보처리방침
+          </Link>
+          에 동의하는 것으로 간주됩니다.
+        </p>
       </main>
     </div>
   );
