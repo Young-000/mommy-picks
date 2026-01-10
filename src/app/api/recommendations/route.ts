@@ -1,6 +1,28 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/data/datasources/supabase/server';
 
+interface Child {
+  id: string;
+  nickname: string;
+  birth_month: string;
+}
+
+interface ChildWithAge extends Child {
+  ageInMonths: number;
+}
+
+interface Product {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  image_url: string | null;
+  recommended_age_start: number | null;
+  recommended_age_end: number | null;
+  lowest_price: number | null;
+  reviews: { rating: number }[];
+}
+
 // GET: 아이 연령 기반 맞춤 제품 추천
 export async function GET() {
   const supabase = await createServerSupabaseClient();
@@ -23,7 +45,7 @@ export async function GET() {
   }
 
   // 각 아이의 현재 월령 계산 (일까지 고려)
-  const childrenWithAge = children.map((child) => {
+  const childrenWithAge = (children as Child[]).map((child: Child): ChildWithAge => {
     const birthDate = new Date(child.birth_month);
     const now = new Date();
 
@@ -43,7 +65,7 @@ export async function GET() {
 
   // 각 아이별 맞춤 제품 추천
   const recommendations = await Promise.all(
-    childrenWithAge.map(async (child) => {
+    childrenWithAge.map(async (child: ChildWithAge) => {
       // 아이 연령에 맞는 제품 조회 (DB에서 필터링)
       // recommended_age_start <= 아이월령 AND recommended_age_end >= 아이월령
       const { data: products } = await supabase
@@ -75,12 +97,12 @@ export async function GET() {
       }
 
       // 추천 점수 계산 및 정렬
-      const scoredProducts = products
-        .map((p) => {
-          const reviews = (p.reviews as { rating: number }[]) || [];
+      const scoredProducts = (products as Product[])
+        .map((p: Product) => {
+          const reviews = p.reviews || [];
           const reviewCount = reviews.length;
           const avgRating = reviewCount > 0
-            ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+            ? reviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0) / reviewCount
             : 0;
 
           // 개선된 추천 점수 계산

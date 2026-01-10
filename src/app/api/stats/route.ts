@@ -38,22 +38,22 @@ export async function GET() {
   }
 
   // 가격 정보가 있는 제품 수
-  const productsWithPrice = (productsResult.data || []).filter((p) => p.lowest_price).length;
+  const productsWithPrice = (productsResult.data || []).filter((p: { lowest_price: number | null }) => p.lowest_price).length;
 
   // 브랜드 수
-  const uniqueBrands = new Set((productsResult.data || []).map((p) => p.brand));
+  const uniqueBrands = new Set((productsResult.data || []).map((p: { brand: string }) => p.brand));
 
   // 평균 평점
-  const ratings = (reviewsResult.data || []).map((r) => r.rating);
+  const ratings = (reviewsResult.data || []).map((r: { rating: number }) => r.rating);
   const avgRating = ratings.length > 0
-    ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length
+    ? ratings.reduce((sum: number, r: number) => sum + r, 0) / ratings.length
     : 0;
 
   // 최근 7일 리뷰 수
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const recentReviews = (recentReviewsResult.data || []).filter(
-    (r) => new Date(r.created_at) >= sevenDaysAgo
+    (r: { created_at: string }) => new Date(r.created_at) >= sevenDaysAgo
   ).length;
 
   // 가격 소스 상태

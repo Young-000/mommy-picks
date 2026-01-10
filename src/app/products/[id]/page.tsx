@@ -115,8 +115,8 @@ async function getReviews(productId: string): Promise<Review[]> {
     return [];
   }
 
-  return (reviews || []).map((row) => {
-    const reviewRow = row as unknown as ReviewRow;
+  return (reviews || []).map((row: unknown) => {
+    const reviewRow = row as ReviewRow;
     return {
       id: reviewRow.id,
       rating: reviewRow.rating,

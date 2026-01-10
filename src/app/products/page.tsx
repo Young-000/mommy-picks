@@ -63,6 +63,18 @@ type FilterParams = {
   search?: string;
 };
 
+interface ProductFromDB {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  image_url: string | null;
+  recommended_age_start: number | null;
+  recommended_age_end: number | null;
+  created_at: string;
+  reviews: { rating: number }[];
+}
+
 async function getProducts(params: FilterParams): Promise<ProductWithStats[]> {
   const supabase = await createServerSupabaseClient();
 
@@ -116,11 +128,11 @@ async function getProducts(params: FilterParams): Promise<ProductWithStats[]> {
   const ageMin = params.age_min ? parseInt(params.age_min, 10) : null;
   const ageMax = params.age_max ? parseInt(params.age_max, 10) : null;
 
-  let products = (data || []).map((product) => {
-    const reviews = product.reviews as { rating: number }[] || [];
+  let products = (data as ProductFromDB[] || []).map((product: ProductFromDB) => {
+    const reviews = product.reviews || [];
     const reviewCount = reviews.length;
     const avgRating = reviewCount > 0
-      ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+      ? reviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0) / reviewCount
       : 0;
 
     return {
@@ -139,7 +151,7 @@ async function getProducts(params: FilterParams): Promise<ProductWithStats[]> {
 
   // 연령 필터 - 클라이언트에서 AND 조건으로 필터링
   if (ageMin !== null || ageMax !== null) {
-    products = products.filter((p) => {
+    products = products.filter((p: ProductWithStats) => {
       // 권장 연령이 없으면 모든 연령에 적합하다고 간주
       if (p.recommended_age_start === null && p.recommended_age_end === null) {
         return true;
@@ -155,9 +167,9 @@ async function getProducts(params: FilterParams): Promise<ProductWithStats[]> {
 
   const sortBy = params.sort || 'popular';
   if (sortBy === 'rating') {
-    products.sort((a, b) => b.rating - a.rating);
+    products.sort((a: ProductWithStats, b: ProductWithStats) => b.rating - a.rating);
   } else if (sortBy === 'reviews') {
-    products.sort((a, b) => b.reviewCount - a.reviewCount);
+    products.sort((a: ProductWithStats, b: ProductWithStats) => b.reviewCount - a.reviewCount);
   } else if (sortBy === 'newest') {
     // 최신순: created_at 기준 내림차순
     products.sort((a, b) => {

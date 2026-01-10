@@ -45,10 +45,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     avgUsagePeriod: null as number | null,
   };
 
+  interface ReviewStats {
+    rating: number;
+    start_age_month: number;
+    end_age_month: number;
+  }
+
   if (reviews && reviews.length > 0) {
-    const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-    const avgStartAge = reviews.reduce((sum, r) => sum + r.start_age_month, 0) / reviews.length;
-    const avgUsagePeriod = reviews.reduce((sum, r) => sum + (r.end_age_month - r.start_age_month), 0) / reviews.length;
+    const avgRating = reviews.reduce((sum: number, r: ReviewStats) => sum + r.rating, 0) / reviews.length;
+    const avgStartAge = reviews.reduce((sum: number, r: ReviewStats) => sum + r.start_age_month, 0) / reviews.length;
+    const avgUsagePeriod = reviews.reduce((sum: number, r: ReviewStats) => sum + (r.end_age_month - r.start_age_month), 0) / reviews.length;
 
     stats = {
       avgRating: Math.round(avgRating * 10) / 10,

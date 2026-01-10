@@ -46,7 +46,8 @@ export async function GET(request: NextRequest) {
     .ilike('brand', `%${query}%`)
     .limit(10);
 
-  const uniqueBrands = [...new Set((brands || []).map((b) => b.brand))].slice(0, 3);
+  const brandStrings: string[] = (brands || []).map((b: { brand: string }) => b.brand as string);
+  const uniqueBrands: string[] = Array.from(new Set<string>(brandStrings)).slice(0, 3);
 
   // 인기 검색어 (트렌드에서)
   const { data: trends } = await supabase
@@ -56,9 +57,17 @@ export async function GET(request: NextRequest) {
     .order('mention_count', { ascending: false })
     .limit(3);
 
+  interface ProductSuggestion {
+    id: string;
+    name: string;
+    brand: string;
+    category: string;
+    image_url: string | null;
+  }
+
   const response = {
     suggestions: {
-      products: (products || []).map((p) => ({
+      products: (products || []).map((p: ProductSuggestion) => ({
         type: 'product',
         id: p.id,
         name: p.name,
@@ -66,11 +75,11 @@ export async function GET(request: NextRequest) {
         category: p.category,
         imageUrl: p.image_url,
       })),
-      brands: uniqueBrands.map((brand) => ({
+      brands: uniqueBrands.map((brand: string) => ({
         type: 'brand',
         name: brand,
       })),
-      keywords: (trends || []).map((t) => ({
+      keywords: (trends || []).map((t: { keyword: string }) => ({
         type: 'keyword',
         name: t.keyword,
       })),

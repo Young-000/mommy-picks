@@ -50,7 +50,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   }
 
   // 통계 계산
-  const prices = (history || []).map((h) => h.lowest_price).filter(Boolean) as number[];
+  const prices = (history || []).map((h: { lowest_price: number }) => h.lowest_price).filter(Boolean) as number[];
 
   const stats = prices.length > 0
     ? {

@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/data/datasources/supabase/server';
 
+interface Child {
+  id: string;
+  user_id: string;
+  nickname: string;
+  birth_month: string;
+  created_at: string;
+}
+
 // GET: 내 아이 목록 조회
 export async function GET() {
   const supabase = await createServerSupabaseClient();
@@ -25,7 +33,7 @@ export async function GET() {
   }
 
   // 월령 계산 추가 (일(day)까지 고려한 정확한 계산)
-  const childrenWithAge = children.map((child) => {
+  const childrenWithAge = (children as Child[]).map((child: Child) => {
     const birthDate = new Date(child.birth_month);
     const now = new Date();
 
