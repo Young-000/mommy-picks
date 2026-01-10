@@ -14,15 +14,34 @@ export default function LoginPage() {
   const [message, setMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setMessage('');
 
+    // 이메일 형식 검증
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setMessage('이메일을 입력해주세요.');
+      setIsLoading(false);
+      return;
+    }
+
+    if (!validateEmail(trimmedEmail)) {
+      setMessage('올바른 이메일 형식이 아닙니다.');
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOtp({
-        email,
+        email: trimmedEmail,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },

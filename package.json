@@ -9,7 +9,16 @@
     "lint": "eslint",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "seed": "npx tsx scripts/seed-from-free-sources.ts",
+    "seed:products": "npx tsx scripts/seed-products.ts",
+    "seed:reviews": "npx tsx scripts/seed-reviews.ts",
+    "sync:naver": "npx tsx scripts/sync-products-from-naver.ts",
+    "sync:prices": "npx tsx scripts/update-prices.ts",
+    "sync:trends": "npx tsx scripts/sync-trends.ts",
+    "db:migrate": "npx tsx scripts/apply-migrations.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.8.0",
@@ -19,6 +28,7 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
@@ -26,6 +36,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.2.3",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
     "jest": "^30.2.0",

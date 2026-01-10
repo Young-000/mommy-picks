@@ -1,0 +1,97 @@
+-- 상품 데이터 삽입
+INSERT INTO public.products (name, brand, category, recommended_age_start, recommended_age_end) VALUES
+-- 장난감 (toy)
+('점퍼루 레인포레스트', 'Fisher-Price', 'toy', 4, 12),
+('바운스 바운스 점퍼루', 'Bright Starts', 'toy', 4, 12),
+('디럭스 킥앤플레이 아기체육관', 'Fisher-Price', 'toy', 0, 12),
+('짐니 토탈 플레이그라운드', 'Tiny Love', 'toy', 0, 18),
+('레인보우 스태커', 'Fisher-Price', 'toy', 6, 36),
+('듀플로 놀이상자', 'LEGO', 'toy', 18, 60),
+('말하는 뽀로로', '뽀로로', 'toy', 12, 48),
+('미니 피아노', 'Fisher-Price', 'toy', 6, 36),
+('오볼 클래식', 'Oball', 'toy', 0, 24),
+('맨하탄 토이 윙클', 'Manhattan Toy', 'toy', 0, 24),
+('소피 더 기린', 'Sophie la Girafe', 'toy', 0, 24),
+('뉴 매직 사운드블럭', 'Ks Kids', 'toy', 12, 36),
+
+-- 수유용품 (feeding)
+('옵션스+ 젖병 세트', 'Dr. Browns', 'feeding', 0, 12),
+('내추럴 젖병', 'Philips Avent', 'feeding', 0, 12),
+('실리콘 젖병', 'Comotomo', 'feeding', 0, 12),
+('PPSU 젖병', 'Hegen', 'feeding', 0, 12),
+('원터치 젖병', 'MotherK', 'feeding', 0, 12),
+('포뮬러 프로 어드밴스드', 'Baby Brezza', 'feeding', 0, 24),
+('UV 젖병소독기', 'Upang', 'feeding', 0, 24),
+('스팀 젖병소독기', 'Cocomam', 'feeding', 0, 24),
+('이유식 마스터', 'Beaba', 'feeding', 4, 24),
+('실리콘 이유식기 세트', 'ezpz', 'feeding', 4, 36),
+('360 빨대컵', 'Munchkin', 'feeding', 6, 48),
+('푸드 피더', 'Nuby', 'feeding', 6, 24),
+
+-- 유모차 (stroller)
+('폭스 5', 'Bugaboo', 'stroller', 0, 48),
+('익스플로리 X', 'Stokke', 'stroller', 0, 48),
+('퀴드 2', 'Inglesina', 'stroller', 0, 48),
+('밀로스 Z2', 'Cybex', 'stroller', 0, 48),
+('원픽스 360', 'Daiichi', 'stroller', 0, 48),
+('요요2', 'Babyzen', 'stroller', 0, 48),
+('레볼루션 플렉스', 'BOB', 'stroller', 0, 48),
+('시티 미니 GT2', 'Baby Jogger', 'stroller', 0, 48),
+('해피 2 절충형', 'Combi', 'stroller', 1, 36),
+('젠 A3', 'Aprica', 'stroller', 0, 36),
+
+-- 기저귀 (diaper)
+('매직팬티', '하기스', 'diaper', 0, 36),
+('네이처메이드', '하기스', 'diaper', 0, 36),
+('퓨어앤내추럴', 'Pampers', 'diaper', 0, 36),
+('프리미엄 스킨케어', 'Pampers', 'diaper', 0, 36),
+('천연코튼', '보솜이', 'diaper', 0, 36),
+('피부사랑', '마미포코', 'diaper', 0, 36),
+('오가닉코튼 기저귀', 'GOO.N', 'diaper', 0, 36),
+('컴포트 터치', 'Libero', 'diaper', 0, 36),
+
+-- 책 (book)
+('아기 첫 그림책 세트', '웅진주니어', 'book', 0, 24),
+('사운드북 동요 모음', '핑크퐁', 'book', 0, 36),
+('한글이 야호 세트', 'EBS', 'book', 24, 72),
+('뽀로로 첫 낱말 사전', '뽀로로', 'book', 12, 48),
+('아기 촉감책 세트', '아람', 'book', 0, 24),
+('세계명작 전집', '한솔교육', 'book', 36, 84),
+('자연관찰 전집', '한솔교육', 'book', 24, 72),
+('수학동화 세트', '웅진주니어', 'book', 36, 84),
+('영어동화 파닉스', 'Oxford', 'book', 36, 84),
+('잠자리 그림책', '비룡소', 'book', 0, 48),
+
+-- 의류 (clothing)
+('오가닉 바디수트 세트', 'GAP Baby', 'clothing', 0, 24),
+('코튼 스냅 바디수트', 'Carters', 'clothing', 0, 24),
+('에어리즘 메쉬 바디수트', 'UNIQLO Baby', 'clothing', 0, 24),
+('오가닉 코튼 슬리퍼', 'MUJI Baby', 'clothing', 0, 24),
+('토끼 우주복', 'Blue Dog', 'clothing', 0, 12),
+('플리스 방한우주복', 'Petit Bateau', 'clothing', 0, 24),
+('겨울 패딩 점프수트', 'North Face', 'clothing', 6, 36),
+('수영복 래쉬가드 세트', 'Speedo', 'clothing', 6, 48),
+
+-- 가구 (furniture)
+('트립트랩 하이체어', 'Stokke', 'furniture', 6, 120),
+('범보 플로어시트', 'Bumbo', 'furniture', 3, 14),
+('노미 하이체어', 'Evomove', 'furniture', 0, 120),
+('콩 하이체어', 'Beaba', 'furniture', 6, 36),
+('벨라 하이체어', 'Peg Perego', 'furniture', 0, 36),
+('아기침대 원목', 'Boori', 'furniture', 0, 36),
+('슬리피 미니', 'Stokke', 'furniture', 0, 6),
+('바운서 블리스', 'BabyBjorn', 'furniture', 0, 24),
+('마마루 스윙', '4moms', 'furniture', 0, 6),
+('러브투드림 스와들업', 'Love To Dream', 'furniture', 0, 6),
+
+-- 기타 (etc)
+('아기띠 원', 'BabyBjorn', 'etc', 0, 36),
+('옴니 360 아기띠', 'Ergobaby', 'etc', 0, 48),
+('힙시트 캐리어', 'Pognae', 'etc', 4, 36),
+('카시트 팔라스 G', 'Cybex', 'etc', 0, 144),
+('360 회전 카시트', 'Daiichi', 'etc', 0, 48),
+('베이비 모니터', 'Owlet', 'etc', 0, 18),
+('백색소음기', 'Hatch', 'etc', 0, 60),
+('기저귀가방 백팩', 'Skip Hop', 'etc', 0, 36),
+('수유쿠션 C형', 'Boppy', 'etc', 0, 12),
+('아기 체온계', 'Braun', 'etc', 0, 120);

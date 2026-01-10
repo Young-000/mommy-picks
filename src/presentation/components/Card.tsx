@@ -21,13 +21,13 @@ export function Card({ children, className = '', onClick, hoverable = false }: C
 }
 
 export function CardHeader({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`p-5 border-b border-gray-100 ${className}`}>{children}</div>;
+  return <div className={`p-4 border-b border-gray-100 ${className}`}>{children}</div>;
 }
 
 export function CardContent({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`p-5 ${className}`}>{children}</div>;
+  return <div className={`p-4 ${className}`}>{children}</div>;
 }
 
 export function CardFooter({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`p-5 pt-0 ${className}`}>{children}</div>;
+  return <div className={`p-4 pt-0 ${className}`}>{children}</div>;
 }
