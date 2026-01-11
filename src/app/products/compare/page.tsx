@@ -50,11 +50,32 @@ function ComparePageContent() {
   const productIds = searchParams.get('ids')?.split(',').filter(Boolean) || [];
 
   useEffect(() => {
-    if (productIds.length > 0) {
-      fetchProducts();
-    } else {
-      setLoading(false);
-    }
+    const loadProducts = async () => {
+      if (productIds.length === 0) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const fetchedProducts: CompareProduct[] = [];
+        for (const id of productIds.slice(0, 4)) {
+          const res = await fetch(`/api/products/${id}`);
+          if (res.ok) {
+            const data = await res.json();
+            fetchedProducts.push(data);
+          }
+        }
+        setProducts(fetchedProducts);
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const fetchProducts = async () => {
