@@ -38,15 +38,26 @@
 
 ---
 
-## Phase 2: DB 연동 (예정)
+## Phase 2: DB 연동 ✅
 
 ### Supabase 설정
-| 항목 | 값 |
-|------|-----|
-| Project | Project 2 (비게임) |
-| Project ID | `gtnqsbdlybrkbsgtecvy` |
-| 현재 스키마 | `public` |
-| 목표 스키마 | `mommy_picks` |
+| 항목 | 값 | 상태 |
+|------|-----|------|
+| Project | Project 2 (비게임) | ✅ |
+| Project ID | `gtnqsbdlybrkbsgtecvy` | ✅ |
+| 현재 스키마 | `public` | ⚠️ 권장: `mommy_picks` |
+| RLS | 모든 테이블 활성화 | ✅ |
+| 데이터 접근 | 정상 동작 | ✅ |
+
+### 완료 조건
+- [x] 올바른 Supabase Project 사용
+- [x] RLS 활성화 확인
+- [x] DB 쿼리 정상 동작
+- [ ] 전용 스키마 마이그레이션 (향후 권장)
+
+### 참고사항
+- v2는 v1과 동일한 `public` 스키마 사용
+- 스키마 마이그레이션은 v1/v2 모두 영향을 미치므로 별도 계획 필요
 
 ---
 
