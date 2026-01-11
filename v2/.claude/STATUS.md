@@ -112,6 +112,30 @@
 
 ---
 
+## Phase 5: UI/UX 개선 ✅
+
+### 상태 처리
+| 상태 | 구현 | 위치 |
+|------|------|------|
+| 로딩 | Suspense + 스피너 | layout.tsx, search/page.tsx |
+| 빈 상태 | "검색 결과가 없습니다" | search/page.tsx |
+| 빈 상태 | "등록된 제품이 없습니다" | character/[slug]/page.tsx |
+| 에러 | try-catch + console.error | 모든 데이터 페칭 |
+
+### 접근성
+| 항목 | 상태 |
+|------|------|
+| img alt 속성 | ✅ 모든 Image 컴포넌트에 적용 |
+| lang 속성 | ✅ `<html lang="ko">` |
+| 시맨틱 HTML | ✅ section, nav, main, footer |
+
+### 완료 조건
+- [x] 로딩 중 UI 피드백 존재
+- [x] 데이터 없을 때 empty state 표시
+- [x] img 태그 alt 속성 누락 0개
+
+---
+
 ## 배포 정보
 - **Vercel URL**: https://v2-bice-psi.vercel.app
 - **배포 상태**: ✅ 정상
