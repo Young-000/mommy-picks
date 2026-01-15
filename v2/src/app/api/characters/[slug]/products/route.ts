@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase, isSupabaseConfigured, POPULAR_CHARACTERS } from '@/lib/supabase';
+import { searchCharacterProducts } from '@/lib/naver-shopping';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -68,21 +69,57 @@ export async function GET(request: NextRequest, { params }: Props) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    // DB 결과가 부족하면 네이버 실시간 검색으로 보충
+    let products = data || [];
+    let naverProducts: typeof products = [];
+
+    if (products.length < 10) {
+      try {
+        const productType = category !== 'all' ? category : undefined;
+        naverProducts = await searchCharacterProducts(character.name, productType);
+        // 중복 제거 후 추가
+        const existingNames = new Set(products.map((p) => p.name.toLowerCase()));
+        const uniqueNaverProducts = naverProducts.filter(
+          (np) => !existingNames.has(np.name.toLowerCase())
+        );
+        products = [...products, ...uniqueNaverProducts.slice(0, 20 - products.length)];
+      } catch (e) {
+        console.warn('[Character API] Naver fallback failed:', e);
+      }
+    }
+
     return NextResponse.json({
       character: {
         name: character.name,
         name_en: character.name_en,
       },
-      products: data || [],
+      products,
+      source: naverProducts.length > 0 ? 'mixed' : 'db',
       pagination: {
         page,
         limit,
-        total: count || 0,
-        totalPages: count ? Math.ceil(count / limit) : 0,
+        total: (count || 0) + naverProducts.length,
+        totalPages: Math.ceil(((count || 0) + naverProducts.length) / limit),
       },
     });
   } catch (error) {
     console.error('[Character Products API] Unexpected error:', error);
+    // DB 실패시 네이버로 폴백
+    try {
+      const resolvedParams = await params;
+      const fallbackCharacter = POPULAR_CHARACTERS.find((c) => c.name_en === resolvedParams.slug);
+      if (fallbackCharacter) {
+        const naverProducts = await searchCharacterProducts(fallbackCharacter.name);
+        return NextResponse.json({
+          character: { name: fallbackCharacter.name, name_en: fallbackCharacter.name_en },
+          products: naverProducts,
+          source: 'naver',
+          pagination: { page: 1, limit: naverProducts.length, total: naverProducts.length, totalPages: 1 },
+        });
+      }
+    } catch (e) {
+      console.error('[Character API] Naver fallback also failed:', e);
+    }
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

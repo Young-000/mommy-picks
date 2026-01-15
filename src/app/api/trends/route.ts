@@ -4,12 +4,14 @@ import {
   getTrendsByCategory,
   searchProductTrends,
 } from '@/data/external/trends-api';
+import { analyzeBlogTrends } from '@/data/external/naver-blog';
 
 /**
  * 커뮤니티 트렌드 조회 API
  * GET /api/trends
  * GET /api/trends?days=7&category=toy&limit=20
  * GET /api/trends?search=레고
+ * GET /api/trends?source=blog&keywords=뽀로로,레고,젖병
  */
 export async function GET(request: NextRequest) {
   try {
@@ -19,6 +21,20 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '20', 10);
     const search = searchParams.get('search') || undefined;
     const byCategory = searchParams.get('byCategory') === 'true';
+    const source = searchParams.get('source') || undefined;
+    const keywords = searchParams.get('keywords') || undefined;
+
+    // 블로그 트렌드 분석 모드
+    if (source === 'blog' && keywords) {
+      const keywordList = keywords.split(',').map((k) => k.trim()).filter(Boolean);
+      const blogTrends = await analyzeBlogTrends(keywordList);
+      return NextResponse.json({
+        success: true,
+        source: 'naver-blog',
+        count: blogTrends.length,
+        trends: blogTrends,
+      });
+    }
 
     // 검색 모드
     if (search) {
