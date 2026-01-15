@@ -37,16 +37,35 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   // 가격 히스토리 조회
   const { data: history, error: historyError } = await supabase
     .from('price_history')
-    .select('lowest_price, highest_price, source, recorded_at')
+    .select('lowest_price, highest_price, external_source, recorded_at')
     .eq('product_id', id)
     .gte('recorded_at', startDate.toISOString())
     .order('recorded_at', { ascending: true });
 
+  // 테이블이 없거나 권한 문제로 에러 발생 시 빈 결과 반환
   if (historyError) {
-    return NextResponse.json(
-      { error: historyError.message },
-      { status: 500 }
-    );
+    console.error('[PriceHistory API] Error:', historyError);
+    // 테이블이 없는 경우 빈 히스토리로 처리
+    return NextResponse.json({
+      product: {
+        id: product.id,
+        name: product.name,
+        brand: product.brand,
+      },
+      stats: product.lowest_price ? {
+        minPrice: product.lowest_price,
+        maxPrice: product.lowest_price,
+        avgPrice: product.lowest_price,
+        currentPrice: product.lowest_price,
+        priceChange: null,
+      } : null,
+      history: [],
+      period: {
+        days: maxDays,
+        from: startDate.toISOString().split('T')[0],
+        to: new Date().toISOString().split('T')[0],
+      },
+    });
   }
 
   // 통계 계산

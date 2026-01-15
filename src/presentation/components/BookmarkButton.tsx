@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/presentation/hooks/useAuth';
 
 type BookmarkButtonProps = {
@@ -13,13 +13,7 @@ export function BookmarkButton({ productId, className = '' }: BookmarkButtonProp
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      checkBookmarkStatus();
-    }
-  }, [user, productId]);
-
-  const checkBookmarkStatus = async () => {
+  const checkBookmarkStatus = useCallback(async () => {
     try {
       const res = await fetch(`/api/bookmarks/${productId}`);
       if (res.ok) {
@@ -29,7 +23,13 @@ export function BookmarkButton({ productId, className = '' }: BookmarkButtonProp
     } catch (error) {
       console.error('Failed to check bookmark status:', error);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    if (user) {
+      checkBookmarkStatus();
+    }
+  }, [user, checkBookmarkStatus]);
 
   const toggleBookmark = async () => {
     if (!user) {

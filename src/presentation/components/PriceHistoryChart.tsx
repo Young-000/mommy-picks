@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from './Card';
 
 type PriceHistoryData = {
@@ -39,11 +39,7 @@ export function PriceHistoryChart({ productId, days = 30 }: PriceHistoryChartPro
   const [error, setError] = useState<string | null>(null);
   const [selectedDays, setSelectedDays] = useState(days);
 
-  useEffect(() => {
-    fetchHistory();
-  }, [productId, selectedDays]);
-
-  const fetchHistory = async () => {
+  const fetchHistory = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -56,7 +52,11 @@ export function PriceHistoryChart({ productId, days = 30 }: PriceHistoryChartPro
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId, selectedDays]);
+
+  useEffect(() => {
+    fetchHistory();
+  }, [fetchHistory]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('ko-KR').format(price);

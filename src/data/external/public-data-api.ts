@@ -179,7 +179,11 @@ class PublicDataAPI {
         category: data.result.category,
         status: data.result.isValid ? 'valid' : 'expired',
       };
-    } catch {
+    } catch (error) {
+      console.error('[PublicDataAPI] KC API fetch failed:', {
+        certNumber,
+        error: error instanceof Error ? error.message : String(error),
+      });
       return null;
     }
   }
@@ -249,7 +253,11 @@ class PublicDataAPI {
         source: 'data.go.kr',
         imageUrl: item.imgUrl,
       }));
-    } catch {
+    } catch (error) {
+      console.error('[PublicDataAPI] Recall API fetch failed:', {
+        category,
+        error: error instanceof Error ? error.message : String(error),
+      });
       return [];
     }
   }

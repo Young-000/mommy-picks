@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Card, CardContent } from './Card';
 import { useAuth } from '@/presentation/hooks/useAuth';
 
@@ -48,14 +49,9 @@ export function PersonalizedRecommendations() {
   const { user, loading: authLoading } = useAuth();
   const [recommendations, setRecommendations] = useState<ChildRecommendation[]>([]);
   const [loading, setLoading] = useState(false);
+  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    if (user) {
-      fetchRecommendations();
-    }
-  }, [user]);
-
-  const fetchRecommendations = async () => {
+  const fetchRecommendations = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/recommendations');
@@ -68,7 +64,17 @@ export function PersonalizedRecommendations() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchRecommendations();
+    }
+  }, [user, fetchRecommendations]);
+
+  const handleImageError = useCallback((productId: string) => {
+    setImageErrors((prev) => new Set(prev).add(productId));
+  }, []);
 
   // 로그인하지 않았거나 로딩 중이면 렌더링하지 않음
   if (authLoading || !user) {
@@ -150,17 +156,15 @@ export function PersonalizedRecommendations() {
                 >
                   <Card hoverable className="h-full">
                     <CardContent className="p-0">
-                      <div className="w-full aspect-square bg-gray-100 rounded-t-2xl flex items-center justify-center overflow-hidden">
-                        {product.imageUrl ? (
-                          <img
+                      <div className="relative w-full aspect-square bg-gray-100 rounded-t-2xl flex items-center justify-center overflow-hidden">
+                        {product.imageUrl && !imageErrors.has(product.id) ? (
+                          <Image
                             src={product.imageUrl}
                             alt={product.name}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              target.parentElement!.innerHTML = `<span class="text-4xl">${CATEGORY_EMOJI[product.category] || '📦'}</span>`;
-                            }}
+                            fill
+                            sizes="(max-width: 768px) 50vw, 25vw"
+                            className="object-cover"
+                            onError={() => handleImageError(product.id)}
                           />
                         ) : (
                           <span className="text-4xl">

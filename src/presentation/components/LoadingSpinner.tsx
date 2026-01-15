@@ -18,9 +18,14 @@ export function LoadingSpinner({
   className = ''
 }: LoadingSpinnerProps) {
   return (
-    <div className={`flex flex-col items-center justify-center gap-3 ${className}`}>
+    <div
+      className={`flex flex-col items-center justify-center gap-3 ${className}`}
+      role="status"
+      aria-label={message || '로딩 중'}
+    >
       <div
         className={`${sizeClasses[size]} border-rose-500 border-t-transparent rounded-full animate-spin`}
+        aria-hidden="true"
       />
       {message && (
         <p className="text-sm text-gray-600">{message}</p>

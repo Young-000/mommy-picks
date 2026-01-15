@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Header } from '@/presentation/components/Header';
 import { Card, CardContent } from '@/presentation/components/Card';
 import { Button } from '@/presentation/components/Button';
@@ -77,27 +78,6 @@ function ComparePageContent() {
     loadProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
-
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      const fetchedProducts: CompareProduct[] = [];
-
-      for (const id of productIds.slice(0, 4)) { // 최대 4개
-        const res = await fetch(`/api/products/${id}`);
-        if (res.ok) {
-          const data = await res.json();
-          fetchedProducts.push(data);
-        }
-      }
-
-      setProducts(fetchedProducts);
-    } catch (error) {
-      console.error('Failed to fetch products:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -230,12 +210,14 @@ function ComparePageContent() {
                         onClick={() => addProduct(product.id)}
                         className="w-full flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition text-left"
                       >
-                        <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <div className="relative w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
                           {product.image_url ? (
-                            <img
+                            <Image
                               src={product.image_url}
                               alt={product.name}
-                              className="w-full h-full object-cover rounded-lg"
+                              fill
+                              sizes="40px"
+                              className="object-cover"
                             />
                           ) : (
                             <span>{CATEGORY_EMOJI[product.category] || '📦'}</span>
@@ -299,12 +281,14 @@ function ComparePageContent() {
                             ×
                           </button>
                           <Link href={`/products/${product.id}`}>
-                            <div className="w-24 h-24 mx-auto mb-3 bg-gray-100 rounded-xl overflow-hidden">
+                            <div className="relative w-24 h-24 mx-auto mb-3 bg-gray-100 rounded-xl overflow-hidden">
                               {product.image_url ? (
-                                <img
+                                <Image
                                   src={product.image_url}
                                   alt={product.name}
-                                  className="w-full h-full object-cover"
+                                  fill
+                                  sizes="96px"
+                                  className="object-cover"
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">

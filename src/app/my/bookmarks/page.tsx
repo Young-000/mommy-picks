@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Header } from '@/presentation/components/Header';
 import { Card, CardContent } from '@/presentation/components/Card';
 import { Button } from '@/presentation/components/Button';
@@ -175,12 +176,14 @@ export default function BookmarksPage() {
                 <CardContent className="p-4">
                   <div className="flex gap-4">
                     <Link href={`/products/${bookmark.products.id}`}>
-                      <div className="w-20 h-20 bg-gray-100 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
+                      <div className="relative w-20 h-20 bg-gray-100 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
                         {bookmark.products.image_url ? (
-                          <img
+                          <Image
                             src={bookmark.products.image_url}
                             alt={bookmark.products.name}
-                            className="w-full h-full object-cover"
+                            fill
+                            sizes="80px"
+                            className="object-cover"
                           />
                         ) : (
                           <span className="text-3xl">

@@ -1,3 +1,12 @@
+/**
+ * 실제 육아용품 데이터 수집 스크립트
+ *
+ * 네이버 쇼핑 API를 사용하여 실제 제품 데이터를 수집하고
+ * Supabase에 저장합니다.
+ *
+ * 실행: npx tsx scripts/seed-products.ts
+ */
+
 import { createClient } from '@supabase/supabase-js';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
@@ -5,135 +14,288 @@ import * as path from 'path';
 // Load environment variables
 dotenv.config({ path: path.resolve(__dirname, '../.env.local') });
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const supabase = createClient(supabaseUrl, supabaseKey);
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+// Service Role 키 사용 (RLS 우회)
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const NAVER_CLIENT_ID = process.env.NAVER_CLIENT_ID!;
+const NAVER_CLIENT_SECRET = process.env.NAVER_CLIENT_SECRET!;
 
-type ProductInput = {
-  name: string;
-  brand: string;
-  category: 'toy' | 'book' | 'feeding' | 'diaper' | 'clothing' | 'stroller' | 'furniture' | 'etc';
-  recommended_age_start?: number;
-  recommended_age_end?: number;
+// 환경변수 확인
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  console.error('❌ Supabase 환경변수가 설정되지 않았습니다.');
+  process.exit(1);
+}
+
+if (!NAVER_CLIENT_ID || !NAVER_CLIENT_SECRET) {
+  console.error('❌ 네이버 API 키가 설정되지 않았습니다.');
+  console.error('   NAVER_CLIENT_ID:', NAVER_CLIENT_ID ? '✓' : '✗');
+  console.error('   NAVER_CLIENT_SECRET:', NAVER_CLIENT_SECRET ? '✓' : '✗');
+  process.exit(1);
+}
+
+console.log('🔑 Using:', process.env.SUPABASE_SERVICE_ROLE_KEY ? 'Service Role Key' : 'Anon Key');
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// 카테고리별 검색 키워드 (확장)
+const CATEGORY_KEYWORDS: Record<string, string[]> = {
+  toy: [
+    '유아 장난감 인기', '아기 완구 추천', '블록 장난감 유아', '아기 인형',
+    '뽀로로 장난감', '콩순이 장난감', '레고 듀플로', '피셔프라이스',
+    '발달 장난감', '감각 놀이 장난감', '모래놀이 세트', '소꿉놀이',
+    '자동차 장난감 유아', '동물 피규어 아기', '악기 장난감', '목욕 장난감'
+  ],
+  book: [
+    '유아 그림책 베스트', '아기 사운드북', '촉감책 아기', '돌아기 책',
+    '팝업북 유아', '인지책 아기', '숫자 책 유아', '한글 책 아기',
+    '영어 동화책', '생활습관 그림책', '잠자리 동화', '감정 그림책',
+    '창작 동화 유아', '전래동화 그림책', '과학 그림책', '세계 명작 유아'
+  ],
+  feeding: [
+    '젖병 추천', '이유식 용품', '아기 식기 세트', '수유쿠션',
+    '아기 턱받이', '분유포트', '젖병 소독기', '이유식 냄비',
+    '아기 수저', '실리콘 이유식', '유아 물컵', '빨대컵 아기',
+    '유아 도시락', '간식 그릇', '흘림방지 그릇', '아기 의자 쿠션'
+  ],
+  diaper: [
+    '기저귀 추천', '프리미엄 기저귀', '팬티 기저귀', '물티슈 아기',
+    '하기스 기저귀', '팸퍼스', '보솜이', '순수한면 물티슈',
+    '기저귀 가방', '기저귀 정리함', '휴대용 물티슈', '물티슈 케이스',
+    '수영장 기저귀', '오버나이트 기저귀', '친환경 기저귀', '기저귀 발진 크림'
+  ],
+  clothing: [
+    '아기옷 브랜드', '유아복 추천', '신생아 옷', '돌복',
+    '아기 우주복', '아기 바디수트', '유아 파자마', '아기 겉싸개',
+    '유아 점퍼', '아기 모자', '유아 양말', '아기 장갑',
+    '수영복 아기', '한복 돌', '외출복 유아', '등원룩 유아'
+  ],
+  stroller: [
+    '유모차 추천', '절충형 유모차', '휴대용 유모차', '디럭스 유모차',
+    '쌍둥이 유모차', '유모차 액세서리', '유모차 모기장', '유모차 우비',
+    '유모차 컵홀더', '유모차 발싸개', '카시트 유모차', '여행용 유모차',
+    '부가부', '스토케', '싸이벡스 유모차', '조이 유모차'
+  ],
+  furniture: [
+    '아기침대', '유아 하이체어', '범보의자', '아기 바운서',
+    '아기 그네', '젖병건조대', '아기 서랍장', '유아 책장',
+    '아기 매트', '유아 텐트', '놀이방 매트', '범퍼침대',
+    '아기 욕조', '기저귀 갈이대', '수유등', '아기 모빌'
+  ],
+  etc: [
+    '아기띠 추천', '힙시트', '슬링', '아기 캐리어',
+    '아기 체온계', '콧물흡입기', '손톱깎이 아기', '아기 빗',
+    '아기 세제', '섬유유연제 아기', '아기 로션', '아기 샴푸',
+    '젖꼭지 소독기', '노리개 젖꼭지', '치발기', '공갈 젖꼭지'
+  ]
 };
 
-const products: ProductInput[] = [
-  // 장난감 (toy)
-  { name: '점퍼루 레인포레스트', brand: 'Fisher-Price', category: 'toy', recommended_age_start: 4, recommended_age_end: 12 },
-  { name: '바운스 바운스 점퍼루', brand: 'Bright Starts', category: 'toy', recommended_age_start: 4, recommended_age_end: 12 },
-  { name: '디럭스 킥앤플레이 아기체육관', brand: 'Fisher-Price', category: 'toy', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: '짐니 토탈 플레이그라운드', brand: 'Tiny Love', category: 'toy', recommended_age_start: 0, recommended_age_end: 18 },
-  { name: '레인보우 스태커', brand: 'Fisher-Price', category: 'toy', recommended_age_start: 6, recommended_age_end: 36 },
-  { name: '듀플로 놀이상자', brand: 'LEGO', category: 'toy', recommended_age_start: 18, recommended_age_end: 60 },
-  { name: '말하는 뽀로로', brand: '뽀로로', category: 'toy', recommended_age_start: 12, recommended_age_end: 48 },
-  { name: '미니 피아노', brand: 'Fisher-Price', category: 'toy', recommended_age_start: 6, recommended_age_end: 36 },
-  { name: '오볼 클래식', brand: 'Oball', category: 'toy', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '맨하탄 토이 윙클', brand: 'Manhattan Toy', category: 'toy', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '소피 더 기린', brand: 'Sophie la Girafe', category: 'toy', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '뉴 매직 사운드블럭', brand: 'K\'s Kids', category: 'toy', recommended_age_start: 12, recommended_age_end: 36 },
+// 연령대 매핑 (카테고리별 권장 연령)
+const AGE_RANGES: Record<string, { start: number; end: number }> = {
+  toy: { start: 6, end: 72 },
+  book: { start: 0, end: 84 },
+  feeding: { start: 0, end: 36 },
+  diaper: { start: 0, end: 36 },
+  clothing: { start: 0, end: 84 },
+  stroller: { start: 0, end: 48 },
+  furniture: { start: 0, end: 72 },
+  etc: { start: 0, end: 72 },
+};
 
-  // 수유용품 (feeding)
-  { name: '옵션스+ 젖병 세트', brand: "Dr. Brown's", category: 'feeding', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: '내추럴 젖병', brand: 'Philips Avent', category: 'feeding', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: '실리콘 젖병', brand: 'Comotomo', category: 'feeding', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: 'PPSU 젖병', brand: 'Hegen', category: 'feeding', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: '원터치 젖병', brand: 'MotherK', category: 'feeding', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: '포뮬러 프로 어드밴스드', brand: 'Baby Brezza', category: 'feeding', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: 'UV 젖병소독기', brand: 'Upang', category: 'feeding', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '스팀 젖병소독기', brand: 'Cocomam', category: 'feeding', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '이유식 마스터', brand: 'Beaba', category: 'feeding', recommended_age_start: 4, recommended_age_end: 24 },
-  { name: '실리콘 이유식기 세트', brand: 'ezpz', category: 'feeding', recommended_age_start: 4, recommended_age_end: 36 },
-  { name: '360 빨대컵', brand: 'Munchkin', category: 'feeding', recommended_age_start: 6, recommended_age_end: 48 },
-  { name: '푸드 피더', brand: 'Nuby', category: 'feeding', recommended_age_start: 6, recommended_age_end: 24 },
+interface NaverProduct {
+  title: string;
+  link: string;
+  image: string;
+  lprice: string;
+  hprice: string;
+  mallName: string;
+  productId: string;
+  brand: string;
+  maker: string;
+  category1: string;
+  category2: string;
+  category3: string;
+  category4: string;
+}
 
-  // 유모차 (stroller)
-  { name: '폭스 5', brand: 'Bugaboo', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '익스플로리 X', brand: 'Stokke', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '퀴드 2', brand: 'Inglesina', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '밀로스 Z2', brand: 'Cybex', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '원픽스 360', brand: 'Daiichi', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '요요2', brand: 'Babyzen', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '레볼루션 플렉스', brand: 'BOB', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '시티 미니 GT2', brand: 'Baby Jogger', category: 'stroller', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '해피 2 절충형', brand: 'Combi', category: 'stroller', recommended_age_start: 1, recommended_age_end: 36 },
-  { name: '젠 A3', brand: 'Aprica', category: 'stroller', recommended_age_start: 0, recommended_age_end: 36 },
+interface NaverSearchResponse {
+  total: number;
+  start: number;
+  display: number;
+  items: NaverProduct[];
+}
 
-  // 기저귀 (diaper)
-  { name: '매직팬티', brand: '하기스', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '네이처메이드', brand: '하기스', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '퓨어앤내추럴', brand: 'Pampers', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '프리미엄 스킨케어', brand: 'Pampers', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '천연코튼', brand: '보솜이', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '피부사랑', brand: '마미포코', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '오가닉코튼 기저귀', brand: 'GOO.N', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '컴포트 터치', brand: 'Libero', category: 'diaper', recommended_age_start: 0, recommended_age_end: 36 },
+// HTML 태그 제거
+function cleanTitle(title: string): string {
+  return title.replace(/<[^>]*>/g, '').trim();
+}
 
-  // 책 (book)
-  { name: '아기 첫 그림책 세트', brand: '웅진주니어', category: 'book', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '사운드북 동요 모음', brand: '핑크퐁', category: 'book', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '한글이 야호 세트', brand: 'EBS', category: 'book', recommended_age_start: 24, recommended_age_end: 72 },
-  { name: '뽀로로 첫 낱말 사전', brand: '뽀로로', category: 'book', recommended_age_start: 12, recommended_age_end: 48 },
-  { name: '아기 촉감책 세트', brand: '아람', category: 'book', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '세계명작 전집', brand: '한솔교육', category: 'book', recommended_age_start: 36, recommended_age_end: 84 },
-  { name: '자연관찰 전집', brand: '한솔교육', category: 'book', recommended_age_start: 24, recommended_age_end: 72 },
-  { name: '수학동화 세트', brand: '웅진주니어', category: 'book', recommended_age_start: 36, recommended_age_end: 84 },
-  { name: '영어동화 파닉스', brand: 'Oxford', category: 'book', recommended_age_start: 36, recommended_age_end: 84 },
-  { name: '잠자리 그림책', brand: '비룡소', category: 'book', recommended_age_start: 0, recommended_age_end: 48 },
+// 네이버 쇼핑 API 호출
+async function searchNaverShopping(query: string, display: number = 20): Promise<NaverProduct[]> {
+  const encodedQuery = encodeURIComponent(query);
+  const url = `https://openapi.naver.com/v1/search/shop.json?query=${encodedQuery}&display=${display}&sort=sim`;
 
-  // 의류 (clothing)
-  { name: '오가닉 바디수트 세트', brand: 'GAP Baby', category: 'clothing', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '코튼 스냅 바디수트', brand: "Carter's", category: 'clothing', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '에어리즘 메쉬 바디수트', brand: 'UNIQLO Baby', category: 'clothing', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '오가닉 코튼 슬리퍼', brand: 'MUJI Baby', category: 'clothing', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '토끼 우주복', brand: 'Blue Dog', category: 'clothing', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: '플리스 방한우주복', brand: 'Petit Bateau', category: 'clothing', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '겨울 패딩 점프수트', brand: 'North Face', category: 'clothing', recommended_age_start: 6, recommended_age_end: 36 },
-  { name: '수영복 래쉬가드 세트', brand: 'Speedo', category: 'clothing', recommended_age_start: 6, recommended_age_end: 48 },
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'X-Naver-Client-Id': NAVER_CLIENT_ID,
+        'X-Naver-Client-Secret': NAVER_CLIENT_SECRET,
+      },
+    });
 
-  // 가구 (furniture)
-  { name: '트립트랩 하이체어', brand: 'Stokke', category: 'furniture', recommended_age_start: 6, recommended_age_end: 120 },
-  { name: '범보 플로어시트', brand: 'Bumbo', category: 'furniture', recommended_age_start: 3, recommended_age_end: 14 },
-  { name: '노미 하이체어', brand: 'Evomove', category: 'furniture', recommended_age_start: 0, recommended_age_end: 120 },
-  { name: '콩 하이체어', brand: 'Beaba', category: 'furniture', recommended_age_start: 6, recommended_age_end: 36 },
-  { name: '벨라 하이체어', brand: 'Peg Perego', category: 'furniture', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '아기침대 원목', brand: 'Boori', category: 'furniture', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '슬리피 미니', brand: 'Stokke', category: 'furniture', recommended_age_start: 0, recommended_age_end: 6 },
-  { name: '바운서 블리스', brand: 'BabyBjorn', category: 'furniture', recommended_age_start: 0, recommended_age_end: 24 },
-  { name: '마마루 스윙', brand: '4moms', category: 'furniture', recommended_age_start: 0, recommended_age_end: 6 },
-  { name: '러브투드림 스와들업', brand: 'Love To Dream', category: 'furniture', recommended_age_start: 0, recommended_age_end: 6 },
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`   ❌ API 오류 (${response.status}): ${errorText}`);
+      return [];
+    }
 
-  // 기타 (etc)
-  { name: '아기띠 원', brand: 'BabyBjorn', category: 'etc', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '옴니 360 아기띠', brand: 'Ergobaby', category: 'etc', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '힙시트 캐리어', brand: 'Pognae', category: 'etc', recommended_age_start: 4, recommended_age_end: 36 },
-  { name: '카시트 팔라스 G', brand: 'Cybex', category: 'etc', recommended_age_start: 0, recommended_age_end: 144 },
-  { name: '360 회전 카시트', brand: 'Daiichi', category: 'etc', recommended_age_start: 0, recommended_age_end: 48 },
-  { name: '베이비 모니터', brand: 'Owlet', category: 'etc', recommended_age_start: 0, recommended_age_end: 18 },
-  { name: '백색소음기', brand: 'Hatch', category: 'etc', recommended_age_start: 0, recommended_age_end: 60 },
-  { name: '기저귀가방 백팩', brand: 'Skip Hop', category: 'etc', recommended_age_start: 0, recommended_age_end: 36 },
-  { name: '수유쿠션 C형', brand: 'Boppy', category: 'etc', recommended_age_start: 0, recommended_age_end: 12 },
-  { name: '아기 체온계', brand: 'Braun', category: 'etc', recommended_age_start: 0, recommended_age_end: 120 },
-];
-
-async function seedProducts() {
-  console.log('Starting to seed products...');
-  console.log(`Total products to insert: ${products.length}`);
-
-  const { data, error } = await supabase
-    .from('products')
-    .insert(products)
-    .select();
-
-  if (error) {
-    console.error('Error inserting products:', error);
-    return;
+    const data: NaverSearchResponse = await response.json();
+    return data.items || [];
+  } catch (error) {
+    console.error(`   ❌ 검색 실패 (${query}):`, error);
+    return [];
   }
+}
 
-  console.log(`Successfully inserted ${data.length} products!`);
-  console.log('Sample inserted products:');
-  data.slice(0, 5).forEach((p) => {
-    console.log(`  - ${p.brand} ${p.name} (${p.category})`);
+// 제품 데이터 변환
+function transformProduct(item: NaverProduct, category: string) {
+  const ageRange = AGE_RANGES[category] || { start: 0, end: 72 };
+
+  return {
+    name: cleanTitle(item.title).substring(0, 200), // 이름 길이 제한
+    brand: (item.brand || item.maker || '브랜드 미상').substring(0, 100),
+    category,
+    image_url: item.image || null,
+    recommended_age_start: ageRange.start,
+    recommended_age_end: ageRange.end,
+  };
+}
+
+// 중복 제거 (이름 기준)
+function deduplicateProducts(products: ReturnType<typeof transformProduct>[]) {
+  const seen = new Set<string>();
+  return products.filter((p) => {
+    // 이름의 앞 50자로 중복 체크 (유사 상품 제거)
+    const key = p.name.substring(0, 50).toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
   });
 }
 
-seedProducts();
+// 메인 실행 함수
+async function main() {
+  console.log('\n🍼 Mommy Picks - 실제 제품 데이터 수집 시작\n');
+  console.log('━'.repeat(50));
+  console.log(`📡 네이버 쇼핑 API 연결 확인...`);
+  console.log(`   Client ID: ${NAVER_CLIENT_ID.substring(0, 8)}...`);
+
+  const allProducts: ReturnType<typeof transformProduct>[] = [];
+
+  // 카테고리별 제품 수집
+  for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
+    console.log(`\n📦 [${category}] 카테고리 수집 중...`);
+
+    for (const keyword of keywords) {
+      console.log(`   🔍 "${keyword}" 검색...`);
+
+      const items = await searchNaverShopping(keyword, 15);
+
+      if (items.length > 0) {
+        const products = items.map((item) => transformProduct(item, category));
+        allProducts.push(...products);
+        console.log(`   ✓ ${items.length}개 제품 발견`);
+      } else {
+        console.log(`   ⚠ 결과 없음`);
+      }
+
+      // API 호출 간격 (rate limiting)
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+
+  // 중복 제거
+  const uniqueProducts = deduplicateProducts(allProducts);
+  console.log('\n' + '━'.repeat(50));
+  console.log(`📊 총 ${allProducts.length}개 중 ${uniqueProducts.length}개 고유 제품`);
+
+  if (uniqueProducts.length === 0) {
+    console.error('❌ 수집된 제품이 없습니다. API 키를 확인해주세요.');
+    process.exit(1);
+  }
+
+  // Supabase에 저장
+  console.log('\n💾 Supabase에 저장 중...');
+
+  // 기존 데이터 개수 확인
+  const { count: existingCount } = await supabase
+    .from('products')
+    .select('*', { count: 'exact', head: true });
+
+  console.log(`   기존 제품 수: ${existingCount || 0}개`);
+
+  // 배치로 삽입 (50개씩)
+  const batchSize = 50;
+  let inserted = 0;
+  let errors = 0;
+
+  for (let i = 0; i < uniqueProducts.length; i += batchSize) {
+    const batch = uniqueProducts.slice(i, i + batchSize);
+
+    const { data, error } = await supabase
+      .from('products')
+      .upsert(batch, {
+        onConflict: 'name,brand',
+        ignoreDuplicates: true
+      })
+      .select();
+
+    if (error) {
+      console.error(`   ❌ 배치 ${Math.floor(i / batchSize) + 1} 오류:`, error.message);
+      errors++;
+
+      // 개별 삽입 시도
+      for (const product of batch) {
+        const { error: singleError } = await supabase
+          .from('products')
+          .insert(product);
+
+        if (!singleError) inserted++;
+      }
+    } else {
+      inserted += data?.length || batch.length;
+      console.log(`   ✓ ${inserted}/${uniqueProducts.length} 저장 완료`);
+    }
+  }
+
+  console.log('\n' + '━'.repeat(50));
+  console.log(`✅ 완료! ${inserted}개 제품이 저장되었습니다.`);
+
+  if (errors > 0) {
+    console.log(`⚠️  ${errors}개 배치에서 오류 발생 (중복 무시됨)`);
+  }
+
+  // 카테고리별 통계
+  console.log('\n📈 카테고리별 제품 수:');
+  const stats: Record<string, number> = {};
+  uniqueProducts.forEach((p) => {
+    stats[p.category] = (stats[p.category] || 0) + 1;
+  });
+  Object.entries(stats)
+    .sort((a, b) => b[1] - a[1])
+    .forEach(([cat, count]) => {
+      console.log(`   ${cat.padEnd(12)} ${count}개`);
+    });
+
+  // 최종 DB 제품 수 확인
+  const { count: finalCount } = await supabase
+    .from('products')
+    .select('*', { count: 'exact', head: true });
+
+  console.log(`\n📊 DB 총 제품 수: ${finalCount}개`);
+  console.log('\n🎉 시드 데이터 생성 완료!\n');
+}
+
+// 실행
+main().catch((err) => {
+  console.error('스크립트 실행 오류:', err);
+  process.exit(1);
+});

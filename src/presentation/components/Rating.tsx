@@ -23,7 +23,7 @@ export function Rating({ value, onChange, readonly = false, size = 'md', showVal
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex gap-1">
+      <div className="flex gap-1" role="radiogroup" aria-label="별점 선택">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
@@ -32,6 +32,9 @@ export function Rating({ value, onChange, readonly = false, size = 'md', showVal
             onClick={() => onChange?.(star)}
             onMouseEnter={() => !readonly && setHoverValue(star)}
             onMouseLeave={() => setHoverValue(null)}
+            aria-label={`${star}점`}
+            aria-checked={star === value}
+            role="radio"
             className={`${sizes[size]} transition-transform ${
               !readonly ? 'hover:scale-110 cursor-pointer' : 'cursor-default'
             }`}
@@ -41,7 +44,9 @@ export function Rating({ value, onChange, readonly = false, size = 'md', showVal
         ))}
       </div>
       {showValue && (
-        <span className="text-lg font-semibold text-gray-700">{value.toFixed(1)}</span>
+        <span className="text-lg font-semibold text-gray-700" aria-live="polite">
+          {value.toFixed(1)}
+        </span>
       )}
     </div>
   );

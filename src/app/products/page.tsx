@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { Header } from '@/presentation/components/Header';
 import { Card, CardContent } from '@/presentation/components/Card';
@@ -395,12 +396,14 @@ export default async function ProductsPage({ searchParams }: PageProps) {
                 <CardContent className="p-0">
                   <div className="flex">
                     {/* 제품 이미지 - 더 크게 */}
-                    <div className="w-32 h-32 md:w-36 md:h-36 bg-gray-100 flex-shrink-0 flex items-center justify-center overflow-hidden rounded-l-2xl">
+                    <div className="relative w-32 h-32 md:w-36 md:h-36 bg-gray-100 flex-shrink-0 flex items-center justify-center overflow-hidden rounded-l-2xl">
                       {product.image_url ? (
-                        <img
+                        <Image
                           src={product.image_url}
                           alt={product.name}
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="(max-width: 768px) 128px, 144px"
+                          className="object-cover"
                         />
                       ) : (
                         <span className="text-5xl">
