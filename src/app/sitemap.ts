@@ -35,7 +35,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.3,
     },
+    {
+      url: `${BASE_URL}/age-guide`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
   ];
+
+  // 연령별 가이드 상세 페이지
+  const ageGroups = ['0-6', '6-12', '12-24', '24-36', '36-48', '48-60', '60+'];
+  const ageGuidePages: MetadataRoute.Sitemap = ageGroups.map((ageGroup) => ({
+    url: `${BASE_URL}/age-guide/${ageGroup}`,
+    lastModified: new Date(),
+    changeFrequency: 'daily' as const,
+    priority: 0.85,
+  }));
 
   // 카테고리 페이지
   const categories = ['toy', 'feeding', 'diaper', 'stroller', 'furniture', 'book', 'clothing', 'etc'];
@@ -50,5 +65,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // const products = await fetchAllProducts();
   // const productPages = products.map(product => ({...}));
 
-  return [...staticPages, ...categoryPages];
+  return [...staticPages, ...ageGuidePages, ...categoryPages];
 }

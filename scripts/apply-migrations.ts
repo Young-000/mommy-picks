@@ -4,8 +4,6 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
-import * as fs from 'fs';
-import * as path from 'path';
 import * as dotenv from 'dotenv';
 
 // .env.local 로드
@@ -96,7 +94,7 @@ async function updateCategoryImages() {
   };
 
   for (const [category, imageUrl] of Object.entries(categoryImages)) {
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('products')
       .update({ image_url: imageUrl })
       .eq('category', category)

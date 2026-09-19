@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { Header } from '@/presentation/components/Header';
@@ -8,6 +9,7 @@ import { PriceComparison } from '@/presentation/components/PriceComparison';
 import { PriceHistoryChart } from '@/presentation/components/PriceHistoryChart';
 import { BookmarkButton } from '@/presentation/components/BookmarkButton';
 import { SafetyCertBadge, SafetyCertSummary } from '@/presentation/components/SafetyCertBadge';
+import { AgeDistributionChart } from '@/presentation/components/AgeDistributionChart';
 import ShareButton from '@/presentation/components/ShareButton';
 import { createServerSupabaseClient } from '@/data/datasources/supabase/server';
 
@@ -262,12 +264,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 overflow-hidden">
           <div className="md:flex">
             {/* 제품 이미지 - 더 크게 */}
-            <div className="md:w-80 h-64 md:h-80 bg-gray-100 flex-shrink-0 flex items-center justify-center overflow-hidden">
+            <div className="relative md:w-80 h-64 md:h-80 bg-gray-100 flex-shrink-0 flex items-center justify-center overflow-hidden">
               {product.image_url ? (
-                <img
+                <Image
                   src={product.image_url}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 320px"
+                  className="object-cover"
                 />
               ) : (
                 <span className="text-8xl">{CATEGORY_EMOJI[product.category] || '📦'}</span>
@@ -434,6 +438,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 </CardContent>
               </Card>
             )}
+
+            {/* 커뮤니티 연령 분석 - 신규 */}
+            <AgeDistributionChart productId={product.id} productName={product.name} />
 
             {/* 안전 인증 정보 */}
             <SafetyCertSummary

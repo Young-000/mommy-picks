@@ -2,6 +2,7 @@
 
 import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/presentation/components/Header';
 import { Card, CardContent } from '@/presentation/components/Card';
@@ -292,12 +293,14 @@ export default function WriteReviewPage({ params }: PageProps) {
         <Card className="mb-6">
           <CardContent className="p-4">
             <div className="flex gap-4">
-              <div className="w-20 h-20 bg-gray-100 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
+              <div className="relative w-20 h-20 bg-gray-100 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
                 {product.image_url ? (
-                  <img
+                  <Image
                     src={product.image_url}
                     alt={product.name}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="80px"
+                    className="object-cover"
                   />
                 ) : (
                   <span className="text-3xl">{CATEGORY_EMOJI[product.category] || '📦'}</span>

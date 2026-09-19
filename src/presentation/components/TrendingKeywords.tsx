@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Card, CardContent } from './Card';
 
@@ -47,11 +47,7 @@ export function TrendingKeywords({
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(category);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchTrends();
-  }, [selectedCategory]);
-
-  const fetchTrends = async () => {
+  const fetchTrends = useCallback(async () => {
     setLoading(true);
     try {
       // 카테고리별 요약도 함께 가져오기
@@ -74,7 +70,11 @@ export function TrendingKeywords({
     } finally {
       setLoading(false);
     }
-  };
+  }, [limit, selectedCategory]);
+
+  useEffect(() => {
+    fetchTrends();
+  }, [fetchTrends]);
 
   const formatMentions = (count: number): string => {
     if (count >= 1000) {

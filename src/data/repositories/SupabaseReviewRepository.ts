@@ -22,7 +22,19 @@ export class SupabaseReviewRepository implements ReviewRepository {
       .eq('id', id)
       .single();
 
-    if (error) return null;
+    if (error) {
+      // PGRST116 is "Row not found" - expected case
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      // Log unexpected errors and throw
+      console.error('[ReviewRepository] findById error:', {
+        id,
+        code: error.code,
+        message: error.message,
+      });
+      throw error;
+    }
     return this.mapToEntity(data);
   }
 

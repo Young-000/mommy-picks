@@ -22,8 +22,9 @@ export default function ShareButton({
   title,
   description,
   imageUrl,
-  productId,
+  productId: _productId,
 }: ShareButtonProps) {
+  void _productId; // For future use (analytics tracking)
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 

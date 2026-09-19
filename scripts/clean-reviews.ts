@@ -16,7 +16,7 @@ async function main() {
   console.log('=== 리뷰 데이터 확인 ===\n');
 
   // 전체 리뷰 개수
-  const { count: totalCount, error: countError } = await supabase
+  const { count: totalCount } = await supabase
     .from('reviews')
     .select('*', { count: 'exact', head: true });
 

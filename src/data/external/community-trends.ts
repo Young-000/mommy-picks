@@ -189,7 +189,10 @@ class CommunityTrendsCollector {
             source: 'naver-cafe',
           });
         }
-      } catch {
+      } catch (error) {
+        console.warn(`[CommunityTrends] Failed to fetch from cafe "${cafe}":`, {
+          error: error instanceof Error ? error.message : String(error),
+        });
         continue;
       }
     }
@@ -239,7 +242,11 @@ class CommunityTrendsCollector {
         samplePosts: [],
         source: 'naver-datalab',
       }));
-    } catch {
+    } catch (error) {
+      console.error('[CommunityTrends] DataLab API fetch failed:', {
+        category,
+        error: error instanceof Error ? error.message : String(error),
+      });
       return [];
     }
   }

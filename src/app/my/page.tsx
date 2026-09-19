@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
 import { Header } from '@/presentation/components/Header';
 import { Card, CardContent } from '@/presentation/components/Card';
@@ -555,12 +556,14 @@ export default function MyPage() {
                   <CardContent className="p-4">
                     <Link href={`/products/${review.products.id}`}>
                       <div className="flex gap-4">
-                        <div className="w-16 h-16 bg-gray-100 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
+                        <div className="relative w-16 h-16 bg-gray-100 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
                           {review.products.image_url ? (
-                            <img
+                            <Image
                               src={review.products.image_url}
                               alt={review.products.name}
-                              className="w-full h-full object-cover"
+                              fill
+                              sizes="64px"
+                              className="object-cover"
                             />
                           ) : (
                             <span className="text-2xl">

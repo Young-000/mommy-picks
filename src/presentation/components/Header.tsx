@@ -16,6 +16,7 @@ export function Header() {
   const navItems = [
     { href: '/', label: '홈', icon: '🏠' },
     { href: '/products', label: '제품', icon: '📦' },
+    { href: '/age-guide', label: '연령별', icon: '👶' },
     { href: '/trends', label: '트렌드', icon: '🔥' },
     { href: '/my', label: '마이', icon: '👤' },
   ];
@@ -153,7 +154,8 @@ export function Header() {
           {navItems.map((item) => {
             const isActive = pathname === item.href ||
               (item.href === '/products' && pathname.startsWith('/products')) ||
-              (item.href === '/trends' && pathname.startsWith('/trends'));
+              (item.href === '/trends' && pathname.startsWith('/trends')) ||
+              (item.href === '/age-guide' && pathname.startsWith('/age-guide'));
             return (
               <Link
                 key={item.href}
@@ -179,7 +181,8 @@ export function Header() {
             {navItems.map((item) => {
               const isActive = pathname === item.href ||
                 (item.href === '/products' && pathname.startsWith('/products')) ||
-                (item.href === '/trends' && pathname.startsWith('/trends'));
+                (item.href === '/trends' && pathname.startsWith('/trends')) ||
+                (item.href === '/age-guide' && pathname.startsWith('/age-guide'));
               return (
                 <Link
                   key={item.href}

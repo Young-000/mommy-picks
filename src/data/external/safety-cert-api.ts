@@ -6,7 +6,6 @@
  */
 
 import { MemoryCache, CacheKeys } from '@/data/datasources/cache';
-import { publicDataAPI } from './public-data-api';
 
 // KC 인증 유형 정의
 export type SafetyCertType = 'KC' | 'KPS' | 'CE' | 'ASTM' | 'CPSC' | 'JIS';
@@ -59,7 +58,7 @@ export function validateKCCertNumber(certNumber: string): boolean {
  * 안전인증포털 API 조회 (실제 연동용)
  * 참고: https://www.safetykorea.kr (한국제품안전관리원)
  */
-async function fetchFromSafetyKorea(certNumber: string): Promise<SafetyCertInfo | null> {
+async function fetchFromSafetyKorea(_certNumber: string): Promise<SafetyCertInfo | null> {
   if (!SAFETY_API_ENABLED || !SAFETY_KOREA_API_KEY) {
     return null;
   }

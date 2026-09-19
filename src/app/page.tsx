@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Header } from '@/presentation/components/Header';
 import { Card, CardContent } from '@/presentation/components/Card';
 import { Button } from '@/presentation/components/Button';
@@ -56,28 +57,47 @@ type ProductWithReviews = {
 async function getStats() {
   // Supabase 미설정 시 샘플 통계 반환
   if (!isSupabaseConfigured()) {
-    return { productCount: 1250, reviewCount: 8420, brandCount: 156 };
+    return {
+      productCount: 1250,
+      reviewCount: 8420,
+      brandCount: 156,
+      ageMentionCount: 2045,
+      analyzedProductCount: 50,
+    };
   }
 
   try {
     const supabase = await createServerSupabaseClient();
 
-    const [productsResult, reviewsResult, brandsResult] = await Promise.all([
-      supabase.from('products').select('id', { count: 'exact', head: true }),
-      supabase.from('reviews').select('id', { count: 'exact', head: true }),
-      supabase.from('products').select('brand'),
-    ]);
+    const [productsResult, reviewsResult, brandsResult, ageMentionsResult, analyzedProductsResult] =
+      await Promise.all([
+        supabase.from('products').select('id', { count: 'exact', head: true }),
+        supabase.from('reviews').select('id', { count: 'exact', head: true }),
+        supabase.from('products').select('brand'),
+        supabase.from('product_age_mentions').select('id', { count: 'exact', head: true }),
+        supabase.rpc('get_analyzed_product_count'),
+      ]);
 
     const uniqueBrands = new Set((brandsResult.data || []).map((p: { brand: string }) => p.brand));
+    const analyzedProductCount =
+      typeof analyzedProductsResult.data === 'number' ? analyzedProductsResult.data : 0;
 
     return {
       productCount: productsResult.count || 0,
       reviewCount: reviewsResult.count || 0,
       brandCount: uniqueBrands.size,
+      ageMentionCount: ageMentionsResult.count || 0,
+      analyzedProductCount,
     };
   } catch (error) {
     console.error('[Home] Failed to fetch stats:', error);
-    return { productCount: 1250, reviewCount: 8420, brandCount: 156 };
+    return {
+      productCount: 1250,
+      reviewCount: 8420,
+      brandCount: 156,
+      ageMentionCount: 2045,
+      analyzedProductCount: 50,
+    };
   }
 }
 
@@ -247,9 +267,38 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 연령별 빠른 검색 - 개선된 디자인 */}
+        {/* 연령별 가이드 배너 - 새 기능 홍보 */}
         <section className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">우리 아이 연령대로 찾기</h2>
+          <Link href="/age-guide">
+            <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-indigo-100 rounded-2xl p-6 hover:shadow-lg transition-all group">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded-full">NEW</span>
+                    <span className="text-sm text-indigo-600">커뮤니티 데이터 분석</span>
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">연령별 육아용품 가이드</h2>
+                  <p className="text-gray-600 text-sm">
+                    <strong className="text-indigo-600">{stats.analyzedProductCount}개</strong> 제품의{' '}
+                    <strong className="text-indigo-600">{stats.ageMentionCount.toLocaleString()}개</strong> 커뮤니티 언급을 분석했어요!
+                  </p>
+                </div>
+                <div className="text-4xl group-hover:scale-110 transition-transform">
+                  👶📊
+                </div>
+              </div>
+            </div>
+          </Link>
+        </section>
+
+        {/* 연령별 빠른 검색 */}
+        <section className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold text-gray-900">연령대로 찾기</h2>
+            <Link href="/age-guide" className="text-sm text-rose-600 font-medium hover:underline">
+              연령별 가이드 →
+            </Link>
+          </div>
           <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
             {AGE_GROUPS.map((age) => (
               <Link
@@ -311,12 +360,14 @@ export default async function Home() {
                   <Card hoverable className="h-full group">
                     <CardContent className="p-0">
                       <div className="relative">
-                        <div className="w-full aspect-square bg-gray-100 rounded-t-2xl flex items-center justify-center overflow-hidden">
+                        <div className="relative w-full aspect-square bg-gray-100 rounded-t-2xl flex items-center justify-center overflow-hidden">
                           {product.image_url ? (
-                            <img
+                            <Image
                               src={product.image_url}
                               alt={product.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              fill
+                              sizes="(max-width: 768px) 100vw, 25vw"
+                              className="object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
                             <span className="text-5xl">{CATEGORY_EMOJI[product.category] || '📦'}</span>
